@@ -73,3 +73,15 @@ No modules.
 | <a name="output_unmanaged_project_services"></a> [unmanaged\_project\_services](#output\_unmanaged\_project\_services) | Google Project Services that are enabled but are not managed by Terraform (list of strings) |
 | <a name="output_unmanaged_service_accounts"></a> [unmanaged\_service\_accounts](#output\_unmanaged\_service\_accounts) | Google Service Accounts that exist but are not managed by Terraform (list of strings) |
 <!-- END_TF_DOCS -->
+
+## Using this module with an AI agent
+
+Altissimo publishes an [agent skill](https://github.com/altissimo-hq/agent-skills) for its
+Terraform modules. It teaches AI coding agents how this module behaves, what to check
+before an apply, how to upgrade it, and how to report a problem.
+
+- **Claude Code:** `/plugin marketplace add altissimo-hq/agent-skills`, then
+  `/plugin install terraform-modules@altissimo-skills`
+- **Codex:** `codex plugin marketplace add https://github.com/altissimo-hq/agent-skills.git`,
+  then `codex plugin add terraform-modules@altissimo-skills`
+- **Other agents:** see the [agent-skills README](https://github.com/altissimo-hq/agent-skills#readme).
