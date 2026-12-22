@@ -13,7 +13,7 @@ data "google_iam_policy" "project" {
   }
 }
 
-# Set the IAM Policy on the Project
+# Set the IAM Policy on the Project (only when var.iam_policy is set)
 resource "google_project_iam_policy" "project" {
   count       = var.iam_policy == null ? 0 : 1
   project     = google_project.project.project_id
@@ -22,4 +22,18 @@ resource "google_project_iam_policy" "project" {
   depends_on = [
     google_service_account.service_account,
   ]
+}
+
+# Without an authoritative policy, grant the service accounts' roles one by one
+resource "google_project_iam_member" "service_account" {
+  for_each = var.iam_policy == null ? {
+    for pair in flatten([
+      for account, config in var.service_accounts : [
+        for role in coalesce(config.roles, []) : { account = account, role = role }
+      ]
+    ]) : "${pair.account}:${pair.role}" => pair
+  } : {}
+  project = google_project.project.project_id
+  role    = each.value.role
+  member  = google_service_account.service_account[each.value.account].member
 }

@@ -2,9 +2,15 @@
 
 The repo contains a terraform module for creating a Google Cloud Platform (GCP) project.
 
-In addition to creating the project, this module will enable project services, create service accounts, and manage the project IAM policy.
+In addition to creating the project, this module will enable project services, create service accounts, and optionally manage the project IAM policy.
 
 `altissimo-hq/terraform-google-project`
+
+## Project IAM
+
+* **`iam_policy = null` (the default since 2.0.0)** leaves the project's IAM policy alone. Roles listed under `service_accounts.*.roles` are granted one by one with `google_project_iam_member`.
+* **Any map, even `{}`, makes the policy authoritative.** `google_project_iam_policy` replaces every binding on the project with the roles in `iam_policy` plus the `service_accounts` roles. That includes the service agent roles Google adds when an API is enabled, so list those you need (members can use the `PROJECT_NUMBER` and `PROJECT_ID` placeholders, e.g. `serviceAccount:service-PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com`). Read the plan carefully.
+* **Upgrading from 1.x:** configs that set `iam_policy` see no change. A config that left it out (and so had the authoritative `{}` default) will see `google_project_iam_policy` removed from the plan. To keep managing the policy, set `iam_policy = {}`. To stop managing it without touching the live policy, add a `removed` block with `lifecycle { destroy = false }` for `module.<name>.google_project_iam_policy.project`.
 
 ---
 
@@ -33,6 +39,7 @@ No modules.
 | Name | Type |
 | ---- | ---- |
 | [google_project.project](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/project) | resource |
+| [google_project_iam_member.service_account](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/project_iam_member) | resource |
 | [google_project_iam_policy.project](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/project_iam_policy) | resource |
 | [google_project_service.services](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/project_service) | resource |
 | [google_service_account.service_account](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/service_account) | resource |
@@ -49,7 +56,7 @@ No modules.
 | <a name="input_deletion_policy"></a> [deletion\_policy](#input\_deletion\_policy) | The deletion policy for the Project (ABANDON, DELETE, or PREVENT). If not specified, skip\_delete is used. | `string` | `null` | no |
 | <a name="input_folder_id"></a> [folder\_id](#input\_folder\_id) | Parent Google Folder ID (only one of org\_id or folder\_id may be specified) | `string` | `null` | no |
 | <a name="input_gcloud_command"></a> [gcloud\_command](#input\_gcloud\_command) | Path to the gcloud cli. Used to list enabled services and service accounts. | `string` | `null` | no |
-| <a name="input_iam_policy"></a> [iam\_policy](#input\_iam\_policy) | Map of Google Project IAM Policy Roles and Members | `map(list(string))` | `{}` | no |
+| <a name="input_iam_policy"></a> [iam\_policy](#input\_iam\_policy) | Authoritative IAM policy for the project: a map of role to members.<br/>When set (even to {}), it replaces every binding on the project, including<br/>service agent roles Google adds when an API is enabled, with these roles<br/>plus the service\_accounts roles. null (the default) leaves the project's<br/>IAM policy alone; service\_accounts roles are then granted additively. | `map(list(string))` | `null` | no |
 | <a name="input_labels"></a> [labels](#input\_labels) | A map of labels to assign to the project | `map(string)` | `{}` | no |
 | <a name="input_org_id"></a> [org\_id](#input\_org\_id) | Parent Google Organization ID (only one of org\_id or folder\_id may be specified) | `string` | `null` | no |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | Google Project ID | `string` | n/a | yes |

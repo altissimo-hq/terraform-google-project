@@ -23,9 +23,15 @@ variable "folder_id" {
 }
 
 variable "iam_policy" {
-  description = "Map of Google Project IAM Policy Roles and Members"
+  description = <<-EOT
+    Authoritative IAM policy for the project: a map of role to members.
+    When set (even to {}), it replaces every binding on the project, including
+    service agent roles Google adds when an API is enabled, with these roles
+    plus the service_accounts roles. null (the default) leaves the project's
+    IAM policy alone; service_accounts roles are then granted additively.
+  EOT
   type        = map(list(string))
-  default     = {}
+  default     = null
 }
 
 variable "labels" {
