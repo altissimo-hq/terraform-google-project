@@ -10,7 +10,7 @@ In addition to creating the project, this module will enable project services, c
 
 * **`iam_policy = null` (the default since 2.0.0)** leaves the project's IAM policy alone. Roles listed under `service_accounts.*.roles` are granted one by one with `google_project_iam_member`.
 * **Any map, even `{}`, makes the policy authoritative.** `google_project_iam_policy` replaces every binding on the project with the roles in `iam_policy` plus the `service_accounts` roles. That includes the service agent roles Google adds when an API is enabled, so list those you need (members can use the `PROJECT_NUMBER` and `PROJECT_ID` placeholders, e.g. `serviceAccount:service-PROJECT_NUMBER@gcp-sa-pubsub.iam.gserviceaccount.com`). Read the plan carefully.
-* **Upgrading from 1.x:** configs that set `iam_policy` see no change. A config that left it out (and so had the authoritative `{}` default) will see `google_project_iam_policy` removed from the plan. To keep managing the policy, set `iam_policy = {}`. To stop managing it without touching the live policy, add a `removed` block with `lifecycle { destroy = false }` for `module.<name>.google_project_iam_policy.project`.
+* **Upgrading from 1.x:** configs that set `iam_policy` see no change. A config that left it out (and so had the authoritative `{}` default) will see `google_project_iam_policy` removed from the plan. To keep managing the policy, set `iam_policy = {}`. To stop managing it without touching the live policy, run `terraform state rm 'module.<name>.google_project_iam_policy.project[0]'` before the first 2.0.0 apply. (A `removed` block doesn't work here, because the module still declares the resource with `count = 0`.)
 
 ---
 
