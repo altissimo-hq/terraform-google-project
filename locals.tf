@@ -1,7 +1,7 @@
 locals {
 
-  # Create a map of default labels to apply
-  default_labels = {
+  # Label the project with its billing account, when it has one
+  default_labels = var.billing_account == null ? {} : {
     billing = lower(var.billing_account),
   }
 

@@ -5,7 +5,7 @@ variable "auto_create_network" {
 }
 
 variable "billing_account" {
-  description = "Billing Account ID (defaults to null if not specified)"
+  description = "Billing Account ID (defaults to null). When set, the project also gets a billing label with this ID in lowercase."
   type        = string
   default     = null
 }
@@ -46,7 +46,7 @@ variable "project_id" {
 }
 
 variable "project_name" {
-  description = "Google Project Display Name (defaults to project_id if not specified))"
+  description = "Google Project Display Name (defaults to project_id if not specified)"
   type        = string
   default     = null
 }
