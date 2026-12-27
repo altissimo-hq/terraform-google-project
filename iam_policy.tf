@@ -19,7 +19,10 @@ resource "google_project_iam_policy" "project" {
   project     = google_project.project.project_id
   policy_data = data.google_iam_policy.project.policy_data
 
+  # Wait for the services too: enabling an API creates its service agent, and
+  # a policy that names an agent that doesn't exist yet is rejected.
   depends_on = [
+    google_project_service.services,
     google_service_account.service_account,
   ]
 }
