@@ -18,7 +18,7 @@ resource "google_project" "project" {
   labels = local.labels
 
   # Do not automatically create a default Compute Network
-  auto_create_network = try(var.auto_create_network, false)
+  auto_create_network = var.auto_create_network
 
   # The deletion policy for the Project
   deletion_policy = var.deletion_policy != null ? var.deletion_policy : (try(var.skip_delete, true) == true ? "ABANDON" : "DELETE")
