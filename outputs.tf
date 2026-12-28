@@ -1,5 +1,5 @@
 output "name" {
-  description = "Google Name (string)"
+  description = "Google Project Name (string)"
   value       = google_project.project.name
 }
 
@@ -19,8 +19,8 @@ output "project_number" {
 }
 
 output "project_iam_policy" {
-  description = "Google Project IAM Policy (list of binding objects)"
-  value       = jsondecode(data.google_iam_policy.project.policy_data)
+  description = "Google Project IAM Policy (list of binding objects, null if iam_policy is null)"
+  value       = var.iam_policy == null ? null : jsondecode(data.google_iam_policy.project[0].policy_data)
 }
 
 output "iam_policy_etag" {

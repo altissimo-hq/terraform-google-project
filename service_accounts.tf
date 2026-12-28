@@ -7,9 +7,9 @@ resource "google_service_account" "service_account" {
   for_each     = var.service_accounts
   project      = google_project.project.project_id
   account_id   = each.key
-  display_name = try(each.value.display_name, each.key)
-  description  = try(each.value.description, "")
-  disabled     = try(each.value.disabled, false)
+  display_name = coalesce(each.value.display_name, each.key)
+  description  = coalesce(each.value.description, "")
+  disabled     = coalesce(each.value.disabled, false)
 }
 
 # Return a map of all service accounts that were created

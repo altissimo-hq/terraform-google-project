@@ -18,7 +18,7 @@ data "external" "gcloud_iam_service_accounts_list" {
   ]
 }
 
-# Retrieve a list of all enabled services accounts with gcloud
+# Retrieve a list of all enabled services with gcloud
 data "external" "gcloud_services_list" {
   count = var.gcloud_command == null ? 0 : 1
   program = [

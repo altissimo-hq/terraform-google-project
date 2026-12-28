@@ -104,9 +104,9 @@ No modules.
 | Name | Description |
 | ---- | ----------- |
 | <a name="output_iam_policy_etag"></a> [iam\_policy\_etag](#output\_iam\_policy\_etag) | Etag of the applied project IAM policy (string, null if iam\_policy is null). Reference it to make a resource wait until the policy is set; project\_iam\_policy does not, because it is known before apply. |
-| <a name="output_name"></a> [name](#output\_name) | Google Name (string) |
+| <a name="output_name"></a> [name](#output\_name) | Google Project Name (string) |
 | <a name="output_number"></a> [number](#output\_number) | Google Project Number (string) |
-| <a name="output_project_iam_policy"></a> [project\_iam\_policy](#output\_project\_iam\_policy) | Google Project IAM Policy (list of binding objects) |
+| <a name="output_project_iam_policy"></a> [project\_iam\_policy](#output\_project\_iam\_policy) | Google Project IAM Policy (list of binding objects, null if iam\_policy is null) |
 | <a name="output_project_id"></a> [project\_id](#output\_project\_id) | Google Project ID (string) |
 | <a name="output_project_number"></a> [project\_number](#output\_project\_number) | Google Project Number (string) [deprecated - use number instead] |
 | <a name="output_service_accounts"></a> [service\_accounts](#output\_service\_accounts) | Google Service Accounts (map of objects) |
