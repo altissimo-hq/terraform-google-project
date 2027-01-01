@@ -5,8 +5,10 @@
 provider "google" {}
 
 module "project" {
-  source  = "altissimo-hq/project/google"
-  version = "~> 2.0"
+  # In your own config, use:
+  #   source  = "altissimo-hq/project/google"
+  #   version = "~> 3.0"
+  source = "../.."
 
   project_id      = "my-project-id"
   project_name    = "My Project"

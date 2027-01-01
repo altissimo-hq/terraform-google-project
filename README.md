@@ -18,7 +18,7 @@ Published on the Terraform Registry as [`altissimo-hq/project/google`](https://r
 ```hcl
 module "project" {
   source  = "altissimo-hq/project/google"
-  version = "~> 2.0"
+  version = "~> 3.0"
 
   project_id      = "my-project-id"
   folder_id       = "123456789012" # or org_id
@@ -43,10 +43,17 @@ More in [`examples/`](examples):
 ## Behavior to know
 
 * **Parent:** set exactly one of `org_id` or `folder_id`.
+* **Default VPC network (`auto_create_network`):** defaults to `true` (since 3.0.0), deferring to your organization's policy. Altissimo recommends enforcing `constraints/compute.skipDefaultNetworkCreation` on the organization so GCP never creates a default network and Terraform does not have to enable `compute.googleapis.com` to delete one that does not exist. If your org does not enforce that policy and you do not want a default VPC network on the project, set `auto_create_network = false`.
 * **Removing a service disables it.** Each entry in `services` is a `google_project_service` with `disable_on_destroy` and `disable_dependent_services` on, so taking an API out of the list turns it off, along with every API that depends on it.
 * **Billing label:** when `billing_account` is set, the project gets a `billing` label with the billing account ID in lowercase. Your own `labels` win if they set `billing` too.
 * **Deleting the project:** by default the project is abandoned, not deleted, when it leaves your config (`deletion_policy = "ABANDON"`). Set `deletion_policy = "DELETE"` to delete it, or `"PREVENT"` to refuse.
 * **Drift reports:** set `gcloud_command` (for example `"gcloud"`) to fill the `unmanaged_project_services` and `unmanaged_service_accounts` outputs. The module then runs that gcloud command, through the `external` provider, on the machine running Terraform, so gcloud must be installed and logged in there. Without it, both outputs are null.
+
+## Upgrading from 2.x
+
+* **`auto_create_network` now defaults to `true`** (was `false`). Existing projects that left it unset plan an in-place `auto_create_network = false -> true` update; the Google provider does not modify existing projects or networks on update, so this is state-only and does not replace the project. For **new** projects in an org that does not enforce `constraints/compute.skipDefaultNetworkCreation`, set `auto_create_network = false` if you do not want a default VPC network.
+* **`skip_delete` has been removed.** Replace `skip_delete = true` with `deletion_policy = "ABANDON"` (the default) or `skip_delete = false` with `deletion_policy = "DELETE"`.
+* **`project_number` output has been removed.** Use `number` instead.
 
 ## Project IAM
 
@@ -94,9 +101,9 @@ No modules.
 
 | Name | Description | Type | Default | Required |
 | ---- | ----------- | ---- | ------- | :------: |
-| <a name="input_auto_create_network"></a> [auto\_create\_network](#input\_auto\_create\_network) | Automatically create a default VPC network (defaults to false) | `bool` | `false` | no |
+| <a name="input_auto_create_network"></a> [auto\_create\_network](#input\_auto\_create\_network) | Defer default VPC network creation to the organization policy (defaults to true).<br/>When the organization enforces constraints/compute.skipDefaultNetworkCreation<br/>(recommended), keep this true so Terraform does not enable compute.googleapis.com<br/>to delete a default network that does not exist. Set to false if the organization<br/>does not enforce that policy and you do not want a default network. | `bool` | `true` | no |
 | <a name="input_billing_account"></a> [billing\_account](#input\_billing\_account) | Billing Account ID (defaults to null). When set, the project also gets a billing label with this ID in lowercase. | `string` | `null` | no |
-| <a name="input_deletion_policy"></a> [deletion\_policy](#input\_deletion\_policy) | The deletion policy for the Project (ABANDON, DELETE, or PREVENT). If not specified, skip\_delete is used. | `string` | `null` | no |
+| <a name="input_deletion_policy"></a> [deletion\_policy](#input\_deletion\_policy) | The deletion policy for the Project (ABANDON, DELETE, or PREVENT). Defaults to ABANDON. | `string` | `"ABANDON"` | no |
 | <a name="input_folder_id"></a> [folder\_id](#input\_folder\_id) | Parent Google Folder ID (only one of org\_id or folder\_id may be specified) | `string` | `null` | no |
 | <a name="input_gcloud_command"></a> [gcloud\_command](#input\_gcloud\_command) | Path to the gcloud cli. Used to list enabled services and service accounts. | `string` | `null` | no |
 | <a name="input_iam_policy"></a> [iam\_policy](#input\_iam\_policy) | Authoritative IAM policy for the project: a map of role to members.<br/>When set (even to {}), it replaces every binding on the project, including<br/>service agent roles Google adds when an API is enabled, with these roles<br/>plus the service\_accounts roles. null (the default) leaves the project's<br/>IAM policy alone; service\_accounts roles are then granted additively. | `map(list(string))` | `null` | no |
@@ -106,7 +113,6 @@ No modules.
 | <a name="input_project_name"></a> [project\_name](#input\_project\_name) | Google Project Display Name (defaults to project\_id if not specified) | `string` | `null` | no |
 | <a name="input_service_accounts"></a> [service\_accounts](#input\_service\_accounts) | Map of Google Service Accounts to Create | <pre>map(object({<br/>    description  = optional(string)<br/>    display_name = optional(string)<br/>    disabled     = optional(bool)<br/>    roles        = optional(list(string))<br/>  }))</pre> | `{}` | no |
 | <a name="input_services"></a> [services](#input\_services) | List of Google Project Services to Enable | `list(string)` | `[]` | no |
-| <a name="input_skip_delete"></a> [skip\_delete](#input\_skip\_delete) | DEPRECATED: Use deletion\_policy instead. Skip deletion of the Project when the Terraform resource is deleted (defaults to true) | `bool` | `true` | no |
 
 ## Outputs
 
@@ -117,7 +123,6 @@ No modules.
 | <a name="output_number"></a> [number](#output\_number) | Google Project Number (string) |
 | <a name="output_project_iam_policy"></a> [project\_iam\_policy](#output\_project\_iam\_policy) | Google Project IAM Policy (list of binding objects, null if iam\_policy is null) |
 | <a name="output_project_id"></a> [project\_id](#output\_project\_id) | Google Project ID (string) |
-| <a name="output_project_number"></a> [project\_number](#output\_project\_number) | Google Project Number (string) [deprecated - use number instead] |
 | <a name="output_service_accounts"></a> [service\_accounts](#output\_service\_accounts) | Google Service Accounts (map of objects) |
 | <a name="output_services"></a> [services](#output\_services) | Google Project Services (map of objects) |
 | <a name="output_unmanaged_project_services"></a> [unmanaged\_project\_services](#output\_unmanaged\_project\_services) | Google Project Services that are enabled but are not managed by Terraform (list of strings) |

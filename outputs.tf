@@ -13,11 +13,6 @@ output "project_id" {
   value       = google_project.project.project_id
 }
 
-output "project_number" {
-  description = "Google Project Number (string) [deprecated - use number instead]"
-  value       = google_project.project.number
-}
-
 output "project_iam_policy" {
   description = "Google Project IAM Policy (list of binding objects, null if iam_policy is null)"
   value       = var.iam_policy == null ? null : jsondecode(data.google_iam_policy.project[0].policy_data)
