@@ -17,11 +17,11 @@ resource "google_project" "project" {
   # Set the Project Labels
   labels = local.labels
 
-  # Do not automatically create a default Compute Network
+  # Defer default Compute network creation to the org policy by default
   auto_create_network = var.auto_create_network
 
   # The deletion policy for the Project
-  deletion_policy = var.deletion_policy != null ? var.deletion_policy : (try(var.skip_delete, true) == true ? "ABANDON" : "DELETE")
+  deletion_policy = var.deletion_policy
 
   lifecycle {
     precondition {

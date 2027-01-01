@@ -1,7 +1,14 @@
 variable "auto_create_network" {
-  description = "Automatically create a default VPC network (defaults to false)"
+  description = <<-EOT
+    Defer default VPC network creation to the organization policy (defaults to true).
+    When the organization enforces constraints/compute.skipDefaultNetworkCreation
+    (recommended), keep this true so Terraform does not enable compute.googleapis.com
+    to delete a default network that does not exist. Set to false if the organization
+    does not enforce that policy and you do not want a default network.
+  EOT
   type        = bool
-  default     = false
+  default     = true
+  nullable    = false
 }
 
 variable "billing_account" {
@@ -11,9 +18,15 @@ variable "billing_account" {
 }
 
 variable "deletion_policy" {
-  description = "The deletion policy for the Project (ABANDON, DELETE, or PREVENT). If not specified, skip_delete is used."
+  description = "The deletion policy for the Project (ABANDON, DELETE, or PREVENT). Defaults to ABANDON."
   type        = string
-  default     = null
+  default     = "ABANDON"
+  nullable    = false
+
+  validation {
+    condition     = contains(["ABANDON", "DELETE", "PREVENT"], var.deletion_policy)
+    error_message = "deletion_policy must be one of \"ABANDON\", \"DELETE\", or \"PREVENT\"."
+  }
 }
 
 variable "folder_id" {
@@ -55,10 +68,4 @@ variable "org_id" {
   description = "Parent Google Organization ID (only one of org_id or folder_id may be specified)"
   type        = string
   default     = null
-}
-
-variable "skip_delete" {
-  description = "DEPRECATED: Use deletion_policy instead. Skip deletion of the Project when the Terraform resource is deleted (defaults to true)"
-  type        = bool
-  default     = true
 }
